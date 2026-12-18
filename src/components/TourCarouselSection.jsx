@@ -14,6 +14,8 @@ function CarouselCard({ pkg, currency }) {
         <img
           src={pkg.image}
           alt={pkg.title}
+          loading="lazy"
+          decoding="async"
           className="h-full w-full scale-[1.01] object-cover transition duration-500 group-hover:scale-105"
         />
         <span

@@ -2,10 +2,10 @@ import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import heroImg from '../assets/Hero.jpg';
-import hero1Img from '../assets/Hero1.png';
-import hero2Img from '../assets/Hero2.png';
-import hero3Img from '../assets/Hero3.png';
-import hero4Img from '../assets/Hero4.png';
+import hero1Img from '../assets/Hero1.jpg';
+import hero2Img from '../assets/Hero2.jpg';
+import hero3Img from '../assets/Hero3.jpg';
+import hero4Img from '../assets/Hero4.jpg';
 
 const HERO_IMAGE_CARDS = [
   {
@@ -48,6 +48,8 @@ export default function Hero() {
       <motion.img
         src={heroImg}
         alt="Tropical beach paradise"
+        fetchPriority="high"
+        decoding="async"
         initial={{ scale: 1.08, opacity: 0.75 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ duration: 1.6, ease: [0.22, 1, 0.36, 1] }}
@@ -84,6 +86,8 @@ export default function Hero() {
                 <img
                   src={card.src}
                   alt={card.alt}
+                  loading="eager"
+                  decoding="async"
                   className="block h-auto max-h-[46svh] w-auto max-w-full object-contain transition duration-500 group-hover:scale-105 lg:max-h-[54svh] qhd:h-[30svh] qhd:max-h-none"
                 />
               </motion.div>

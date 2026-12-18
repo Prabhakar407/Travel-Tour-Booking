@@ -12,8 +12,8 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import hero2Img from '../assets/Hero2.png';
-import hero4Img from '../assets/Hero4.png';
+import hero2Img from '../assets/Hero2.jpg';
+import hero4Img from '../assets/Hero4.jpg';
 import TypewriterText from '../components/TypewriterText';
 import { DESTINATIONS } from '../data/destinations';
 import { formatPrice } from '../utils/currency';
@@ -237,6 +237,8 @@ export default function DomesticPage({ currency }) {
                     <img
                       src={pkg.image}
                       alt={pkg.title}
+                      loading="lazy"
+                      decoding="async"
                       className="h-full w-full object-cover lg:absolute lg:inset-0 qhd:static"
                     />
                     <div className="absolute top-4 left-4 flex items-center gap-2">

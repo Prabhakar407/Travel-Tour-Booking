@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { motion, useInView } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Star } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import beachFriendsVideo from '../assets/istockphoto-2218221065-640_adpp_is.mp4';
@@ -51,25 +51,44 @@ function safePlayMuted(videoEl) {
 
 export default function VideoFeedbackSection() {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(min-width: 1024px)').matches : true
+  );
+  const sectionRef = useRef(null);
   const sliderVideoRefs = useRef([]);
   const desktopVideoRefs = useRef([]);
+  const isInView = useInView(sectionRef, { amount: 0.2 });
 
   useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const handleChange = (e) => setIsDesktop(e.matches);
+    mq.addEventListener('change', handleChange);
+    return () => mq.removeEventListener('change', handleChange);
+  }, []);
+
+  useEffect(() => {
+    if (isDesktop) return;
     sliderVideoRefs.current.forEach((videoEl, idx) => {
       if (!videoEl) return;
-      if (idx === activeIndex) {
+      if (isInView && idx === activeIndex) {
         safePlayMuted(videoEl);
       } else {
         videoEl.pause();
       }
     });
-  }, [activeIndex]);
+  }, [activeIndex, isDesktop, isInView]);
 
   useEffect(() => {
+    if (!isDesktop) return;
     desktopVideoRefs.current.forEach((videoEl) => {
-      safePlayMuted(videoEl);
+      if (!videoEl) return;
+      if (isInView) {
+        safePlayMuted(videoEl);
+      } else {
+        videoEl.pause();
+      }
     });
-  }, []);
+  }, [isDesktop, isInView]);
 
   const handlePrev = () => {
     setActiveIndex((prev) => (prev - 1 + VIDEO_STORIES.length) % VIDEO_STORIES.length);
@@ -80,7 +99,10 @@ export default function VideoFeedbackSection() {
   };
 
   return (
-    <section className="overflow-hidden bg-[#E9F6F6] pt-8 pb-12 text-[#073B3A] lg:flex lg:h-svh lg:flex-col lg:justify-start lg:pt-10 lg:pb-8 qhd:flex qhd:h-[50svh] qhd:flex-col qhd:justify-center qhd:py-[1.5svh]">
+    <section
+      ref={sectionRef}
+      className="overflow-hidden bg-[#E9F6F6] pt-8 pb-12 text-[#073B3A] lg:flex lg:h-svh lg:flex-col lg:justify-start lg:pt-10 lg:pb-8 qhd:flex qhd:h-[50svh] qhd:flex-col qhd:justify-center qhd:py-[1.5svh]"
+    >
       <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-4 sm:px-6 lg:px-8 min-[1600px]:max-w-[92rem] qhd:flex-none qhd:max-w-[92vw] qhd:px-6">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -94,8 +116,9 @@ export default function VideoFeedbackSection() {
           </h2>
         </motion.div>
 
-        {/* < laptop: 3D Tilted Coverflow Slider */}
-        <div className="mt-6 lg:hidden">
+        {/* Render only active layout so hidden <video> tags never compete for decoders */}
+        {!isDesktop ? (
+          <div className="mt-6">
           <div className="relative mx-auto flex h-[24rem] w-full max-w-md items-center justify-center sm:h-[28rem] sm:max-w-lg">
             {VIDEO_STORIES.map((story, idx) => {
               const offset = getCircularOffset(idx, activeIndex, VIDEO_STORIES.length);
@@ -136,9 +159,12 @@ export default function VideoFeedbackSection() {
                       loop
                       playsInline
                       controls={isCenter}
-                      preload="auto"
+                      preload={isInView && isCenter ? 'auto' : 'metadata'}
+                      onLoadedData={(e) => {
+                        if (isInView && isCenter) safePlayMuted(e.currentTarget);
+                      }}
                       onCanPlay={(e) => {
-                        if (isCenter) safePlayMuted(e.currentTarget);
+                        if (isInView && isCenter) safePlayMuted(e.currentTarget);
                       }}
                       aria-label={`${story.traveler} at ${story.place}`}
                       className="h-full w-full object-cover"
@@ -199,12 +225,11 @@ export default function VideoFeedbackSection() {
             </button>
           </div>
         </div>
-
-        {/* laptop+ & 2K+: 3D Z-Axis Depth Cards with Shadow & Light Blue Hover Glow */}
-        <div
-          style={{ perspective: 1200 }}
-          className="mt-6 hidden lg:my-auto lg:grid lg:grid-cols-4 lg:gap-6 min-[1600px]:gap-10 qhd:my-0 qhd:mt-[1.6svh] qhd:grid-cols-4 qhd:gap-[3vw]"
-        >
+        ) : (
+          <div
+            style={{ perspective: 1200 }}
+            className="mt-6 lg:my-auto lg:grid lg:grid-cols-4 lg:gap-6 min-[1600px]:gap-10 qhd:my-0 qhd:mt-[1.6svh] qhd:grid-cols-4 qhd:gap-[3vw]"
+          >
           {VIDEO_STORIES.map((story, idx) => (
             <motion.div
               key={story.id}
@@ -227,8 +252,13 @@ export default function VideoFeedbackSection() {
                   loop
                   playsInline
                   controls
-                  preload="auto"
-                  onCanPlay={(e) => safePlayMuted(e.currentTarget)}
+                  preload={isInView ? 'auto' : 'metadata'}
+                  onLoadedData={(e) => {
+                    if (isInView) safePlayMuted(e.currentTarget);
+                  }}
+                  onCanPlay={(e) => {
+                    if (isInView) safePlayMuted(e.currentTarget);
+                  }}
                   aria-label={`${story.traveler} at ${story.place}`}
                   className="h-full w-full object-cover"
                 />
@@ -249,7 +279,8 @@ export default function VideoFeedbackSection() {
               </div>
             </motion.div>
           ))}
-        </div>
+          </div>
+        )}
       </div>
     </section>
   );

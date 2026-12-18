@@ -1,15 +1,16 @@
 import { AnimatePresence } from 'framer-motion';
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import BookingsDrawer from './components/BookingsDrawer';
 import Footer from './components/Footer';
 import Navbar from './components/Navbar';
-import BookingPage from './pages/BookingPage';
-import ConnectUsPage from './pages/ConnectUsPage';
-import DomesticPage from './pages/DomesticPage';
 import HomePage from './pages/HomePage';
-import InternationalPage from './pages/InternationalPage';
-import WhyUsPage from './pages/WhyUsPage';
+
+const DomesticPage = lazy(() => import('./pages/DomesticPage'));
+const InternationalPage = lazy(() => import('./pages/InternationalPage'));
+const WhyUsPage = lazy(() => import('./pages/WhyUsPage'));
+const ConnectUsPage = lazy(() => import('./pages/ConnectUsPage'));
+const BookingPage = lazy(() => import('./pages/BookingPage'));
 
 const STORAGE_KEY = 'wanderluxe_bookings_v1';
 
@@ -63,27 +64,29 @@ export default function App() {
       />
 
       <main>
-        <AnimatePresence mode="wait">
-          <Routes location={location} key={location.pathname}>
-            <Route path="/" element={<HomePage currency={currency} />} />
-            <Route path="/domestic" element={<DomesticPage currency={currency} />} />
-            <Route path="/international" element={<InternationalPage currency={currency} />} />
-            <Route path="/why-us" element={<WhyUsPage />} />
-            <Route path="/connect-us" element={<ConnectUsPage />} />
-            <Route
-              path="/book"
-              element={
-                <BookingPage
-                  currency={currency}
-                  defaultDate=""
-                  defaultTravelers={2}
-                  onConfirmBooking={handleConfirmBooking}
-                  onOpenBookings={() => setBookingsDrawerOpen(true)}
-                />
-              }
-            />
-          </Routes>
-        </AnimatePresence>
+        <Suspense fallback={<div className="min-h-screen bg-[#E9F6F6]" />}>
+          <AnimatePresence mode="wait">
+            <Routes location={location} key={location.pathname}>
+              <Route path="/" element={<HomePage currency={currency} />} />
+              <Route path="/domestic" element={<DomesticPage currency={currency} />} />
+              <Route path="/international" element={<InternationalPage currency={currency} />} />
+              <Route path="/why-us" element={<WhyUsPage />} />
+              <Route path="/connect-us" element={<ConnectUsPage />} />
+              <Route
+                path="/book"
+                element={
+                  <BookingPage
+                    currency={currency}
+                    defaultDate=""
+                    defaultTravelers={2}
+                    onConfirmBooking={handleConfirmBooking}
+                    onOpenBookings={() => setBookingsDrawerOpen(true)}
+                  />
+                }
+              />
+            </Routes>
+          </AnimatePresence>
+        </Suspense>
       </main>
 
       <Footer />

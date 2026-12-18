@@ -9,11 +9,11 @@ import {
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import automobilesImg from '../assets/Automobiles.png';
-import hotelImg from '../assets/Hotel.png';
-import packageImg from '../assets/Package.png';
-import ticketImg from '../assets/Ticket.png';
-import visaImg from '../assets/Visa.png';
+import automobilesImg from '../assets/Automobiles.jpg';
+import hotelImg from '../assets/Hotel.jpg';
+import packageImg from '../assets/Package.jpg';
+import ticketImg from '../assets/Ticket.jpg';
+import visaImg from '../assets/Visa.jpg';
 import ServiceFlightPath from './ServiceFlightPath';
 
 const SERVICES = [
@@ -59,6 +59,8 @@ function ServiceCard({ service }) {
       <img
         src={service.image}
         alt={service.title}
+        loading="lazy"
+        decoding="async"
         className="h-full w-full object-cover object-center transition duration-500 group-hover:scale-110"
       />
       <div className="absolute inset-0 bg-gradient-to-t from-[#073B3A] via-[#073B3A]/20 to-transparent" />
