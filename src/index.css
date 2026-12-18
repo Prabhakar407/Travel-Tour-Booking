@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-serif: "Playfair Display", Georgia, serif;
+
+  /* Reference_color.png Palette */
+  --color-ocean-teal: #073B3A;
+  --color-sea-glass: #009890;
+  --color-vibrant-azure: #00C1D4;
+  --color-sunset-coral: #FC6042;
+  --color-sandy-beige: #F2DEB6;
+  --color-pale-seafoam: #E9F6F6;
+
+  /* 2K+ breakpoints in rem so Tailwind v4 orders them AFTER sm/md/lg (40rem/48rem/64rem) */
+  --breakpoint-qhd: 123.75rem;
+  --breakpoint-uwqhd: 150rem;
+  --breakpoint-uhd: 160rem;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    /* Smooth fluid root scale for <2K: ~14px mobile, ~15.8px laptop */
+    font-size: clamp(14px, 0.2vw + 13px, 18px);
+    color: #073B3A;
+    background-color: #E9F6F6;
+    overflow-x: clip;
+  }
+
+  @media (width >= 123.75rem) {
+    html {
+      /* Auto-scale all rem-based typography, spacing, and layouts proportionally on 2K+ screens */
+      font-size: clamp(18px, 0.75vw + 3px, 32px);
+    }
+  }
+
+  body {
+    overflow-x: clip;
+  }
+}
+
+@keyframes marquee-ltr {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0%, 0, 0);
+  }
+}
+
+@keyframes marquee-rtl {
+  0% {
+    transform: translate3d(0%, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
